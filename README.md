@@ -95,3 +95,31 @@ This project uses real camera-based object detection and MQTT communication thro
 ## Future Enhancements
 
 - Integration with
+
+
+
+## Project Screenshots
+
+### 1. YOLO Person Detection
+
+![YOLO Person Detection](screenshots/yolo_detection.png)
+
+### 2. Virtual Fan ON
+
+![Virtual Fan ON](screenshots/fan_on.png)
+
+### 3. Virtual Fan OFF
+
+![Virtual Fan OFF](screenshots/fan_off.png)
+
+### 4. Live Monitoring Dashboard
+
+![Live Monitoring Dashboard](screenshots/live_dashboard.png)
+
+## Demonstration
+
+The system demonstrates automatic fan control using camera-based person detection and MQTT communication.
+
+- When a person is detected, the virtual fan switches ON.
+- When the room remains empty for 3 seconds, the virtual fan switches OFF.
+- The monitoring dashboard displays the detection result, confidence, fan state, and MQTT connection status.
