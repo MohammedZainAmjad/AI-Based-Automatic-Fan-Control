@@ -123,3 +123,35 @@ The system demonstrates automatic fan control using camera-based person detectio
 - When a person is detected, the virtual fan switches ON.
 - When the room remains empty for 3 seconds, the virtual fan switches OFF.
 - The monitoring dashboard displays the detection result, confidence, fan state, and MQTT connection status.
+
+
+
+## Limitations
+
+- The current implementation uses a virtual ESP32 and simulated fan rather than physical hardware.
+- Person detection depends on camera visibility and lighting conditions.
+- MQTT communication requires an active internet connection.
+- The current implementation detects human presence within the camera's field of view, not throughout an entire room.
+- The fan controller uses a fixed three-second empty-room delay.
+
+## Future Scope
+
+- Integrate a physical ESP32 with a relay module and fan.
+- Implement multi-camera monitoring.
+- Add energy consumption tracking.
+- Improve detection reliability under varying lighting conditions.
+- Store detection events and timestamps in a database.
+- Develop a persistent web-based monitoring dashboard.
+
+## Acknowledgements
+
+- Ultralytics for the YOLO object detection framework.
+- HiveMQ for the public MQTT broker.
+- Google Colab for the cloud development environment.
+- The open-source Python and computer vision community.
+
+## Project Status
+
+**Completed:** Software prototype, YOLO person detection, MQTT communication, virtual ESP32 control, and continuous automatic fan-control dashboard.
+
+**Hardware integration:** Future work.
