@@ -1,157 +1,225 @@
-# AI-Based Automatic Fan Control System
+# AI-Based Automatic Fan Control
 
-An AI-powered automatic fan-control prototype using YOLO object detection, Python, MQTT communication, HiveMQ, and a software-simulated ESP32 controller.
+An AI-powered smart room monitoring system that uses real-time person detection to automatically control a virtual fan through MQTT communication.
 
 ## Project Overview
 
-This project demonstrates an intelligent room-monitoring system that automatically controls a virtual fan based on human presence detected through a camera.
+The AI-Based Automatic Fan Control system detects human presence using the YOLOv8 object detection model. When a person is detected, the system sends an MQTT command to switch the fan ON. When the room remains empty for three seconds, it sends another command to switch the fan OFF.
 
-YOLO processes camera frames to identify people. Based on the detection result, Python publishes MQTT commands through HiveMQ. A virtual ESP32 MQTT subscriber receives these commands and updates the simulated fan state.
+The project integrates computer vision, artificial intelligence, IoT communication, and an ESP32-based simulation.
+
+**Project Category:** IoT Integration  
+**Technology:** AI + IoT  
+**Hardware Environment:** Software-simulated ESP32 and fan
 
 ## Objectives
 
-- Detect human presence using computer vision.
-- Implement real-time object detection using YOLO.
+- Detect human presence using YOLOv8.
+- Process live camera frames using OpenCV.
+- Automate fan ON/OFF decisions based on person detection.
 - Establish MQTT communication using HiveMQ.
-- Automate fan ON/OFF control based on human presence.
-- Display system information through a monitoring dashboard.
+- Control a simulated ESP32 through MQTT messages.
+- Display real-time detection and fan status.
 
 ## System Architecture
 
-Camera → YOLO Object Detection → Python Controller → MQTT Publisher → HiveMQ Broker → Virtual ESP32 Subscriber → Virtual Fan
-
-## Features
-
-- Camera-based human detection.
-- YOLOv8 object detection.
-- MQTT-based communication.
-- Automatic fan ON/OFF control.
-- Three-second empty-room delay.
-- Live monitoring dashboard.
-- Detection confidence display.
-- MQTT connection status monitoring.
+```text
+        Camera Input
+             |
+             v
+      OpenCV Frame Capture
+             |
+             v
+       YOLOv8 Detection
+             |
+             v
+      Python Control Logic
+             |
+       Person Detected?
+          /       \
+        YES        NO
+         |          |
+         v          v
+      FAN ON    Wait 3 Seconds
+         |          |
+         |       FAN OFF
+         |          |
+         +-----+----+
+               |
+               v
+         MQTT Publisher
+               |
+               v
+          HiveMQ Broker
+               |
+               v
+       Simulated ESP32
+               |
+               v
+         Virtual Fan
+```
 
 ## Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| Python | Main programming language |
-| Google Colab | Development environment |
+| Python | Main application and control logic |
 | YOLOv8 | Person detection |
 | OpenCV | Camera frame processing |
+| Google Colab | Development and execution environment |
 | Paho MQTT | MQTT communication |
 | HiveMQ | MQTT broker |
-| Virtual ESP32 | Simulated IoT controller |
+| ESP32 | Simulated IoT controller |
+| Wokwi | ESP32 simulation |
 | HTML/CSS | Monitoring dashboard |
 
-## Control Logic
+## Working Principle
 
-| Condition | MQTT Command | Fan State |
-|---|---|---|
-| Person detected | `led` | ON |
-| No person detected for 3 seconds | `off` | OFF |
+### 1. Camera Capture
 
-The system avoids repeatedly publishing commands when the fan state has not changed.
+The camera captures frames continuously. OpenCV processes the frames and passes them to the YOLOv8 model.
 
-## MQTT Configuration
+### 2. Person Detection
 
-- Broker: `broker.hivemq.com`
-- Port: `1883`
-- Topic format: `ssse/w4/{YOUR_NAME}/cmd`
+YOLOv8 identifies objects in each frame. The system checks for the `person` class (class ID 0).
 
-Replace `{YOUR_NAME}` with your unique project identifier.
+The configured detection confidence threshold is 0.40.
 
-## Installation
+### 3. Automatic Fan Control
 
-Install the required Python packages:
+The Python controller applies the following logic:
 
-```bash
-pip install ultralytics opencv-python paho-mqtt
+- Person detected: publish `fan_on`.
+- Person continues to be detected: keep the fan ON without repeatedly sending the same command.
+- No person detected for three seconds: publish `fan_off`.
+- Person returns: switch the fan ON again.
+
+### 4. MQTT Communication
+
+The Python application publishes control messages through HiveMQ.
+
+**MQTT Configuration**
+
+| Parameter | Value |
+|---|---|
+| Broker | broker.hivemq.com |
+| Port | 1883 |
+| Topic | `ssse/w4/mohammedzain/z7k29/cmd` |
+| ON command | `fan_on` |
+| OFF command | `fan_off` |
+
+### 5. ESP32 Simulation
+
+The ESP32 subscribes to the MQTT topic and processes incoming commands.
+
+- `fan_on`: activates the simulated fan control outputs.
+- `fan_off`: deactivates the simulated fan control outputs.
+
+The firmware is available in `firmware/sketch.ino`.
+
+**Note:** The ESP32 and fan are software-simulated. No physical fan, relay, or ESP32 hardware is connected to this implementation.
+
+## Project Structure
+
+```text
+AI-Based-Automatic-Fan-Control/
+│
+├── firmware/
+│   └── sketch.ino
+│
+├── screenshots/
+│   ├── fan_on.png
+│   ├── fan_off.png
+│   ├── live_dashboard.png
+│   └── yolo_detection.png
+│
+├── Week4_AutoFan_Control_Final.ipynb
+├── requirements.txt
+├── README.md
+└── LICENSE
 ```
 
-## Running the Project
+## Installation and Execution
 
-1. Open the Google Colab notebook.
+### Requirements
+
+- Python environment or Google Colab
+- Internet connection
+- Camera access
+- Wokwi ESP32 simulation
+- Required Python libraries
+
+### Install Dependencies
+
+Run the following in Google Colab:
+
+```python
+!pip install -q ultralytics paho-mqtt opencv-python-headless
+```
+
+### Run the Project
+
+1. Open `Week4_AutoFan_Control_Final.ipynb` in Google Colab.
 2. Install the required dependencies.
-3. Configure the MQTT broker and unique topic.
-4. Start the virtual ESP32 MQTT subscriber.
-5. Initialize the camera and YOLO model.
-6. Run the continuous automatic fan-control cell.
-7. Monitor person detection and fan status through the dashboard.
+3. Configure the MQTT broker and project topic.
+4. Initialize the camera and YOLOv8 model.
+5. Start the ESP32 simulation in Wokwi.
+6. Run the MQTT communication test.
+7. Execute the continuous automatic fan-control cell.
+8. Observe the camera preview, dashboard, and ESP32 Serial Monitor.
 
-## Testing and Results
+## Screenshots and Results
 
-The prototype was tested for both operating conditions:
+### YOLO Person Detection
 
-- Person detected: MQTT `led` command received and virtual fan switched ON.
-- Person absent: MQTT `off` command received and virtual fan switched OFF after the configured delay.
+![YOLO Detection](screenshots/yolo_detection.png)
 
-Successful MQTT communication and continuous YOLO-based control were demonstrated.
+### Fan ON State
 
-## Implementation Note
+![Fan ON](screenshots/fan_on.png)
 
-This project uses real camera-based object detection and MQTT communication through HiveMQ. The ESP32 and fan are software-simulated. No physical ESP32 board or fan motor was connected during testing.
+### Fan OFF State
 
-## Future Enhancements
+![Fan OFF](screenshots/fan_off.png)
 
-- Integration with
+### Live Monitoring Dashboard
 
+![Live Dashboard](screenshots/live_dashboard.png)
 
+## Results
 
-## Project Screenshots
+The prototype demonstrates the integration of AI-based person detection with MQTT-based IoT control.
 
-### 1. YOLO Person Detection
+The system supports:
 
-![YOLO Person Detection](screenshots/yolo_detection.png)
-
-### 2. Virtual Fan ON
-
-![Virtual Fan ON](screenshots/fan_on.png)
-
-### 3. Virtual Fan OFF
-
-![Virtual Fan OFF](screenshots/fan_off.png)
-
-### 4. Live Monitoring Dashboard
-
-![Live Monitoring Dashboard](screenshots/live_dashboard.png)
-
-## Demonstration
-
-The system demonstrates automatic fan control using camera-based person detection and MQTT communication.
-
-- When a person is detected, the virtual fan switches ON.
-- When the room remains empty for 3 seconds, the virtual fan switches OFF.
-- The monitoring dashboard displays the detection result, confidence, fan state, and MQTT connection status.
-
-
+- Real-time person detection through a camera.
+- Automatic fan activation when a person is detected.
+- Automatic fan deactivation after three seconds without detection.
+- MQTT-based communication between Python and the ESP32 simulation.
+- Visual monitoring through a live dashboard.
 
 ## Limitations
 
-- The current implementation uses a virtual ESP32 and simulated fan rather than physical hardware.
-- Person detection depends on camera visibility and lighting conditions.
-- MQTT communication requires an active internet connection.
-- The current implementation detects human presence within the camera's field of view, not throughout an entire room.
-- The fan controller uses a fixed three-second empty-room delay.
+- The fan and ESP32 are simulated rather than physically connected.
+- The system requires an active internet connection for MQTT communication.
+- Detection performance depends on camera quality, lighting, and model confidence.
+- The project uses a public MQTT broker over unencrypted port 1883 and is intended for demonstration, not production deployment.
 
-## Future Scope
+## Future Enhancements
 
 - Integrate a physical ESP32 with a relay module and fan.
-- Implement multi-camera monitoring.
-- Add energy consumption tracking.
-- Improve detection reliability under varying lighting conditions.
-- Store detection events and timestamps in a database.
-- Develop a persistent web-based monitoring dashboard.
+- Add temperature and humidity sensors.
+- Implement secure MQTT authentication and encrypted communication.
+- Introduce energy-consumption monitoring.
+- Develop a standalone web-based monitoring dashboard.
+- Optimize detection performance for low-power devices.
 
-## Acknowledgements
+## Author
 
-- Ultralytics for the YOLO object detection framework.
-- HiveMQ for the public MQTT broker.
-- Google Colab for the cloud development environment.
-- The open-source Python and computer vision community.
+**Mohammed Zain Amjad**
 
-## Project Status
+GitHub: [MohammedZainAmjad](https://github.com/MohammedZainAmjad)
 
-**Completed:** Software prototype, YOLO person detection, MQTT communication, virtual ESP32 control, and continuous automatic fan-control dashboard.
+## License
 
-**Hardware integration:** Future work.
+This project is licensed under the MIT License. See the `LICENSE` file for details.
